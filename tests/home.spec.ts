@@ -635,6 +635,7 @@ const titles = (page: Page) => page.locator("article h2");
 const cartCards = [
   "Cart at capacity",
   "The half-restored order",
+  "Twenty notebooks from zero",
   "The replaced cart",
 ];
 async function expectFilters(page: Page, search: string, difficulty: string) {
@@ -672,13 +673,13 @@ test("active directory filters can be reset while results remain", async ({
 
   // Apply a search that still returns matching labs.
   await search.fill("cart");
-  await expect(titles(page)).toHaveCount(4);
+  await expect(titles(page)).toHaveCount(5);
   await expect(reset).toBeVisible();
 
   // Apply another filter while results still exist.
   await page.getByRole("button", { name: "Intermediate", exact: true }).click();
 
-  await expect(titles(page)).toHaveCount(3);
+  await expect(titles(page)).toHaveCount(4);
   await expect(reset).toBeVisible();
 
   // Reset all filters.
@@ -876,7 +877,7 @@ test("fast typing saves the latest search without flooding browser history", asy
   await openCartCapacity(page);
   await page.goBack();
   await expectFilters(page, "cart", "All");
-  await expect(titles(page)).toHaveCount(4);
+  await expect(titles(page)).toHaveCount(5);
   expect(
     await page.evaluate(() => (window as Window & { saves?: number }).saves),
   ).toBeLessThan(100);
