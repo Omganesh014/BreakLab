@@ -89,6 +89,9 @@ export function Workbench({
     resolve,
     reset,
     staleDraft,
+    checkpoint,
+    saveCheckpoint,
+    restoreCheckpoint,
   } = useSession(lab, role);
   const [rows, setRows] = useState<State[]>([]),
     [results, setResults] = useState<CaseResult[]>([]);
@@ -844,20 +847,41 @@ export function Workbench({
                   <pre>{lab.original}</pre>
                 </details>
                 <button
-                  onClick={() =>
-                    confirm("Replace this draft with the original function?") &&
-                    changeSource(lab.original)
-                  }
+                  onClick={() => {
+                    if (!confirm("Replace this draft with the original function?"))
+                      return;
+                    if (p.source !== lab.original) saveCheckpoint(p.source);
+                    changeSource(lab.original);
+                  }}
                 >
                   Restore original
                 </button>
+                {checkpoint && checkpoint !== p.source && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (restoreCheckpoint() !== null) {
+                        setResults([]);
+                        setRows([]);
+                        void runSuite();
+                      }
+                    }}
+                  >
+                    Restore checkpoint
+                  </button>
+                )}
                 {staleDraft && (
                   <button
-                    onClick={() =>
-                      confirm(
-                        "Replace this draft with one from an older revision?",
-                      ) && changeSource(staleDraft)
-                    }
+                    onClick={() => {
+                      if (
+                        !confirm(
+                          "Replace this draft with one from an older revision?",
+                        )
+                      )
+                        return;
+                      if (p.source !== staleDraft) saveCheckpoint(p.source);
+                      changeSource(staleDraft);
+                    }}
                   >
                     Recover older draft
                   </button>
