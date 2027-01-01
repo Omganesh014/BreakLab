@@ -34,6 +34,7 @@ import {
   review,
   formatAtPath,
   type CaseResult,
+  type TestComparison,
 } from "../grading/roles";
 import type { Action, State } from "../runner/engine";
 import { Tabs, Count, Diff, next, title, link } from "./App";
@@ -58,7 +59,7 @@ const instructions = {
   reviewer:
     "Run the patch against the test cases. Find a failing case to request changes or pass the full suite to approve.",
 };
-type Verdict = { passed: boolean; message: string };
+type Verdict = { passed: boolean; message: string; comparison?: TestComparison };
 export function Workbench({
   lab,
   role,
@@ -646,12 +647,35 @@ export function Workbench({
               {busy
                 ? "Running JavaScript in isolation…"
                 : outcome && (
-                    <p
-                      id={expectedInvalid ? expectedErrorId : undefined}
-                      className={outcome.passed ? s.pass : s.error}
-                    >
-                      {outcome.message}
-                    </p>
+                    <>
+                      <p
+                        id={expectedInvalid ? expectedErrorId : undefined}
+                        className={outcome.passed ? s.pass : s.error}
+                      >
+                        {outcome.message}
+                      </p>
+                      {isTest && outcome.comparison && (
+                        <div
+                          className={s.ticket}
+                          role="region"
+                          aria-label="Final value comparison"
+                        >
+                          <strong>Final value comparison</strong>
+                          <div>
+                            <span>Expected</span>
+                            <b>{outcome.comparison.expected}</b>
+                          </div>
+                          <div>
+                            <span>Original</span>
+                            <b>{outcome.comparison.original}</b>
+                          </div>
+                          <div>
+                            <span>Reference</span>
+                            <b>{outcome.comparison.reference}</b>
+                          </div>
+                        </div>
+                      )}
+                    </>
                   )}
               {storageNotice && <p>{storageNotice}</p>}
             </div>
