@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Lightbulb,
   RotateCcw,
+  Undo2,
   Play,
   ListOrdered,
 } from "lucide-react";
@@ -39,6 +40,7 @@ import type { Action, State } from "../runner/engine";
 import { Tabs, Count, Diff, next, title, link } from "./App";
 import { Simulation, Evidence, actionLabel } from "./Simulation";
 import { Steps } from "./Steps";
+import { undoLastEvent } from "./undoTrace";
 import type { DraftSelection } from "./Editor";
 import s from "./App.module.css";
 const Editor = lazy(() => import("./Editor"));
@@ -181,6 +183,7 @@ export function Workbench({
     useDraft = draft,
     candidate = patch,
     restore = false,
+    afterReplay?: () => void,
   ) {
     const current = isReview
       ? candidate.source
@@ -200,8 +203,39 @@ export function Workbench({
                 : {}),
             }),
       );
-      if (snapshots) setRows(snapshots);
+      if (snapshots) {
+        setRows(snapshots);
+        afterReplay?.();
+      }
     });
+  }
+  function handleUndoLastEvent() {
+    if (busy || role !== "detective" || !trace.length) return;
+    const undone = undoLastEvent(trace, p.event);
+    const notice = undone.trace.length
+      ? undone.clearedEvent
+        ? "Removed the last event and cleared your selected event because it is no longer in the trace."
+        : undefined
+      : undone.clearedEvent
+        ? "Removed the only event and cleared your selected event."
+        : "Removed the only event.";
+    if (!undone.trace.length) {
+      stop();
+      setRows([]);
+      edit({
+        traces: { ...p.traces, detective: [] },
+        ...(undone.clearedEvent ? { event: 0 } : {}),
+      });
+      if (notice) setOutcome({ passed: false, message: notice });
+      return;
+    }
+    void play(
+      undone.trace,
+      false,
+      patch,
+      false,
+      notice ? () => setOutcome({ passed: false, message: notice }) : undefined,
+    );
   }
   // Library and debrief read storage during render, before session cleanup.
   useLayoutEffect(() => {
@@ -755,19 +789,36 @@ export function Workbench({
               <ListOrdered /> Evidence · {trace.length}{" "}
               {trace.length === 1 ? "event" : "events"}
             </h2>
-            <button
-              onClick={() => {
-                stop();
-                setRows([]);
-                edit({
-                  traces: { ...p.traces, [role]: [] },
-                  ...(role === "detective" ? { event: 0 } : {}),
-                });
-              }}
-            >
-              <RotateCcw />
-              Restart simulation
-            </button>
+            <div className={s.actions}>
+              {role === "detective" && (
+                <button
+                  type="button"
+                  disabled={busy || trace.length === 0}
+                  onClick={handleUndoLastEvent}
+                  title={
+                    p.event > 0 && p.event === trace.length
+                      ? "Removes the last event and clears your selected event"
+                      : "Removes the last event and replays the remaining steps"
+                  }
+                >
+                  <Undo2 />
+                  Undo last event
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  stop();
+                  setRows([]);
+                  edit({
+                    traces: { ...p.traces, [role]: [] },
+                    ...(role === "detective" ? { event: 0 } : {}),
+                  });
+                }}
+              >
+                <RotateCcw />
+                Restart simulation
+              </button>
+            </div>
           </div>
           <Evidence lab={lab} actions={trace} rows={rows} />
         </section>
