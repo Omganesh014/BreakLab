@@ -840,12 +840,7 @@ test("same-document Back keeps a filter changed in the current history entry", a
   await expect(page).not.toHaveURL(/#\/labs$/);
   await page.goForward();
   await expectFilters(page, "cart", "All");
-  await expect(titles(page)).toHaveText([
-    "Vanishing cart",
-    "Cart at capacity",
-    "The half-restored order",
-    "The replaced cart",
-  ]);
+  await expect(titles(page)).toHaveText(["Vanishing cart", ...cartCards]);
 });
 
 test("fast typing saves the latest search without flooding browser history", async ({
