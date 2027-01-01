@@ -311,6 +311,23 @@ The command runs the same bounded QuickJS audit before printing the table. The l
 
 An unknown ID, invalid lesson, reference mismatch or execution error stops the report with a nonzero exit status. All folders must parse during catalog discovery.
 
+For scripts, pass `--json` (before or after the lab ID) after the same audit:
+
+```sh
+npm run --silent report -- coupon-boundary --json
+```
+
+JSON fields:
+
+- `labId`: lab ID string
+- `variants`: ordered variant names (`["original", "reference", ...candidateIds]`)
+- `expectedVerdicts`: map of candidate ID to `"approve"` or `"request-changes"`
+- `fixtures`: array of `{ id, results }`, where `results` maps each variant name to `"pass"` or `{ "failStep": number }`
+- `distinguishingFixtures`: map of candidate ID to fixture IDs that fail on that patch
+- `identicalPatternGroups`: arrays of fixture IDs that share the same pass/fail pattern across all variants
+
+On an unknown ID, unknown flag, or failed audit, the CLI writes the error message to stderr, emits nothing to stdout, and exits nonzero.
+
 For behavior changes, first agree on the expected result and write a regression test. Watch it fail for the intended reason, make the smallest repair, then refactor and run [all checks](README.md#check-your-changes). Play all four roles from direct links and check the debrief. Verify keyboard navigation and a narrow viewport for UI work.
 
 The production promotion guard tests read and execute the shell steps from `.github/workflows/checks.yml` with mocked `gh`, `curl` and `sleep` commands. They are offline and fast, but require Bash on `PATH` (`Git Bash` supplies it on Windows). They do not use credentials, real branches, or network requests.
