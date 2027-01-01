@@ -5,16 +5,10 @@ import {
   Search,
   ReceiptText,
 } from "lucide-react";
-import { controls, observe, receiptTotal, same, type Lab } from "../content";
+import { actionLabel, controls, observe, receiptTotal, type Lab } from "../content";
 import type { Action, State } from "../runner/engine";
 import s from "./App.module.css";
 
-export function actionLabel(lab: Lab, actions: Action[], i: number) {
-  return (
-    controls(lab, actions.slice(0, i)).find((c) => same(c.action, actions[i]))
-      ?.label ?? "Invalid step"
-  );
-}
 export function formatRupees(paise: number) {
   return "₹" + paise / 100;
 }
@@ -123,11 +117,20 @@ export function Simulation({
           </div>
           <div>
             Results{" "}
-            <b>
-              {(state.results as string[]).length
-                ? (state.results as string[]).join(", ")
-                : "No results"}
-            </b>
+            {(state.results as string[]).length === 0 ? (
+              <b>No results</b>
+            ) : (state.results as string[]).length === 1 ? (
+              <b>{(state.results as string[])[0]}</b>
+            ) : (
+              <details className={s.resultList}>
+                <summary>{(state.results as string[]).length} results</summary>
+                <ul>
+                  {(state.results as string[]).map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         </div>
       )}
