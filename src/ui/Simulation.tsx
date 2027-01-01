@@ -164,7 +164,7 @@ export function SnapshotControls({
       >
         Previous snapshot
       </button>
-      <span role="status">
+      <span aria-live="polite">
         {isViewingHistory
           ? activeStep === 0
             ? "Viewing initial state"
