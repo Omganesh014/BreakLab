@@ -141,9 +141,12 @@ const actions = {
 };
 const formats: Record<string, Record<string, string>> = {
   shop: { "cart.notebook": "quantity", "cart.pencil": "quantity" },
-  receipt: { discount: "rupees" },
+  receipt: { discount: "rupees", total: "rupees" },
   search: { results: "first", "results.length": "count" },
 };
+export function receiptTotal(state: State): number {
+  return Number(state.subtotal) - Number(state.discount);
+}
 export function validateState(lab: Lab, state: State) {
   states[lab.view.kind].parse(state);
 }
@@ -154,9 +157,10 @@ export function observe(
   validateState(lab, state);
   return Object.fromEntries(
     lab.view.fields.map(({ path, format }) => {
-      const value = path
-        .split(".")
-        .reduce<Json>((v, k) => (v as State)[k], state);
+      const value =
+        lab.view.kind === "receipt" && path === "total"
+          ? receiptTotal(state)
+          : path.split(".").reduce<Json>((v, k) => (v as State)[k], state);
       return [
         path,
         format === "first"

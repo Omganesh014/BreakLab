@@ -5,7 +5,7 @@ import {
   Search,
   ReceiptText,
 } from "lucide-react";
-import { controls, observe, same, type Lab } from "../content";
+import { controls, observe, receiptTotal, same, type Lab } from "../content";
 import type { Action, State } from "../runner/engine";
 import s from "./App.module.css";
 
@@ -102,10 +102,7 @@ export function Simulation({
             Discount <b>{formatRupees(Number(state.discount))}</b>
           </div>
           <div>
-            Total{" "}
-            <b>
-              {formatRupees(Number(state.subtotal) - Number(state.discount))}
-            </b>
+            Total <b>{formatRupees(receiptTotal(state))}</b>
           </div>
         </div>
       ) : (

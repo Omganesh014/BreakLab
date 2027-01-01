@@ -224,6 +224,12 @@ State fields for a receipt lab:
 | `code` | string | Coupon code. It starts as `""`, and a button sets it to `"SAVE10"` or `"INVALID"`. Only those three state values are permitted, and `""` is not a valid `code` action value. There is no typed input. |
 | `discount` | number | Discount in paise. The `fields` entry observes it with `path: "discount"` and `format: "rupees"`. |
 
+Receipt views can also opt into observing the computed total (`subtotal - discount` in integer paise, displayed and tested in rupees) without storing a `total` key in state:
+
+```json
+{ "path": "total", "label": "Total", "format": "rupees" }
+```
+
 In `step`, a `subtotal` or `code` action updates that field and resets `discount` to `0`, so a stale discount never survives a change. An `apply` action grants 10% only when `code` is `SAVE10` and `subtotal >= 50000`. The boundary is inclusive: exactly ₹500 qualifies, which is why the fixture case `boundary` expects a `discount` of `5000`, while `below` at `49900` expects `0`. Keep that comparison in `step`, and cover both sides of the boundary in `fixtures.json`.
 
 #### Translating fixture discounts into Tester assertions
