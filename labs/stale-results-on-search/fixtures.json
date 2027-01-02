@@ -232,7 +232,7 @@
     ],
     "outcomes": {
       "original": "pass",
-      "hide-delivered": "pass"
+      "hide-delivered": { "step": 2, "path": "results", "value": [] }
     }
   }
 ]
