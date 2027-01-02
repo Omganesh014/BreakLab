@@ -5,7 +5,7 @@ function step(state, action) {
       query,
       latest: id,
       pending: [...state.pending, { id, query }],
-      results: state.results,
+      results: [],
     };
   }
   if (action.type === "clear") {
@@ -15,5 +15,5 @@ function step(state, action) {
   const pending = state.pending.filter((item) => item.id !== action.id);
   if (request.id !== state.latest) return { ...state, pending };
   const result = "ca #" + request.id;
-  return { ...state, pending, results: [...state.results, result] };
+  return { ...state, pending, results: [result] };
 }
