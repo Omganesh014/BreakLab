@@ -77,7 +77,7 @@
         "query": "cat",
         "latest": 2,
         "pending": [{ "id": 2, "query": "cat" }],
-        "results": ["ca #1"]
+        "results": []
       },
       {
         "query": "cat",
